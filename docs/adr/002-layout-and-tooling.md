@@ -49,7 +49,7 @@ The cost is an extra dependency, where `unittest` would need none. With importli
 I use Docker Compose to run the project's services locally, instead of installing them on the host or using managed cloud services. Compose needs only Docker, works the same on any machine, and costs nothing. The file describes three services:
 
 - Postgres will hold the durable state: workflow checkpoints, idempotency keys, and the outbox.
-- Redis will enforce per-tenant quotas with atomic operations. It is a source of truth for spend, not a cache, so losing its data is not harmless.
+- Redis will enforce per-tenant quotas with atomic operations. It holds quota state, not a cache, so losing its data is not harmless. Whether Redis or Postgres is the source of truth for spend is decided in PR 4.
 - Jaeger will store and show traces. Jaeger v2 receives OpenTelemetry data directly, so no separate Collector container is needed.
 
 Each image is pinned to a version, so everyone runs the same versions and an upgrade is a deliberate change. Each service has a healthcheck, so it reports when it is actually ready, not just started. Ports are bound to `127.0.0.1`, so only this machine can reach the services: without the bind, Docker publishes them on every network interface and bypasses host firewall rules. Postgres credentials come from `.env`, which is not committed; `.env.example` lists the required variables, and `docker compose up` fails immediately if one is missing.
