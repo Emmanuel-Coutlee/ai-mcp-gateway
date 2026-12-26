@@ -3,7 +3,7 @@
 A multi-tenant AI inference & MCP (Model Context Protocol) gateway in Python 3.12+.
 It runs locally for $0 with Docker Compose (Postgres, Redis, Jaeger). It needs no cloud accounts and no paid LLM API keys.
 
-> **Status:** not started. Built one small, reviewed PR at a time.
+> **Status:** PR 1 started.
 
 ## Plan
 
@@ -57,7 +57,7 @@ ai-mcp-gateway/
 ├── benchmarks/                     # PR 6: k6 noisy-neighbor script + results
 └── docs/
     ├── ARCHITECTURE.md
-    └── adr/                        # 0001-record-architecture-decisions.md, ...
+    └── adr/                        # 001-record-architecture-decisions.md, ...
 ```
 
 Each feature folder has a `domain.py`, which holds pure logic and makes no I/O or framework imports. Next to it, an `adapters/` folder holds the Redis, Postgres and HTTP code.
@@ -74,7 +74,7 @@ To install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh`
 3. Add `docker-compose.yml`. Bind the ports to `127.0.0.1` and add a healthcheck for each service.
 4. Add `.github/workflows/ci.yml`: checkout, `astral-sh/setup-uv`, then `uv sync --locked`, then ruff, mypy and pytest.
 5. Add one smoke test so pytest has something to run (pytest exits with code 5 when it collects no tests).
-6. Write ADR-0001 (record decisions) and ADR-0002 (layout and tooling).
+6. Write ADR-001 (record decisions) and ADR-002 (layout and tooling).
 
 **Versions checked on 2026-12-13.** Check them again when you start.
 
@@ -83,7 +83,7 @@ To install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh`
 | Python | 3.12 (local) |
 | ruff / mypy / pytest | 0.17.7 / 2.4.1 / 9.2.0 |
 | `actions/checkout` / `astral-sh/setup-uv` | v7 / v10 |
-| Docker images | `postgres:17-alpine`, `redis:8.6-alpine`, `jaegertracing/jaeger:2.23.0` |
+| Docker images | `postgres:18-alpine`, `redis:8.6-alpine`, `jaegertracing/jaeger:2.23.0` |
 
 **Decisions already made:**
 - Use one `src/` package rather than a top-level `agents/` folder, because `agents` clashes with the OpenAI Agents SDK import name.
