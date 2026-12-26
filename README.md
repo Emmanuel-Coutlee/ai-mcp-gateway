@@ -3,7 +3,7 @@
 A multi-tenant AI inference & MCP (Model Context Protocol) gateway in Python 3.12+.
 It runs locally for $0 with Docker Compose (Postgres, Redis, Jaeger). It needs no cloud accounts and no paid LLM API keys.
 
-> **Status:** not started. Built one small, reviewed PR at a time.
+> **Status:** PR 1 done.
 
 ## Plan
 
@@ -57,40 +57,42 @@ ai-mcp-gateway/
 ├── benchmarks/                     # PR 6: k6 noisy-neighbor script + results
 └── docs/
     ├── ARCHITECTURE.md
-    └── adr/                        # 0001-record-architecture-decisions.md, ...
+    └── adr/                        # 001-record-architecture-decisions.md, ...
 ```
 
 Each feature folder has a `domain.py`, which holds pure logic and makes no I/O or framework imports. Next to it, an `adapters/` folder holds the Redis, Postgres and HTTP code.
 
-## Getting started (when ready)
+## Getting started
 
 **Prerequisites:** Python 3.12+, [uv](https://docs.astral.sh/uv/getting-started/installation/), Docker with Compose, and `gh` (optional, for PRs).
 To install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh`
 
-**PR 1 checklist (branch `chore/bootstrap`):**
-1. `uv init --package --name ai-mcp-gateway`, then move the package into `src/ai_mcp_gateway/`.
-2. `uv add --dev ruff mypy pytest pytest-cov`, then configure them in `pyproject.toml`
-   (useful ruff rules: `DTZ` bans naive datetimes and `ASYNC` catches blocking calls in coroutines).
-3. Add `docker-compose.yml`. Bind the ports to `127.0.0.1` and add a healthcheck for each service.
-4. Add `.github/workflows/ci.yml`: checkout, `astral-sh/setup-uv`, then `uv sync --locked`, then ruff, mypy and pytest.
-5. Add one smoke test so pytest has something to run (pytest exits with code 5 when it collects no tests).
-6. Write ADR-0001 (record decisions) and ADR-0002 (layout and tooling).
+```bash
+git clone https://github.com/Emmanuel-Coutlee/ai-mcp-gateway.git
+cd ai-mcp-gateway
+cp .env.example .env          # then set POSTGRES_PASSWORD
+uv sync                       # creates .venv and installs the package and dev tools
+docker compose up -d          # Postgres, Redis, Jaeger (UI on http://localhost:16686)
+docker compose ps             # all three should show (healthy)
+```
 
-**Versions checked on 2026-12-13.** Check them again when you start.
+Run the same checks as CI:
 
-| Tool | Version |
-|------|---------|
-| Python | 3.12 (local) |
-| ruff / mypy / pytest | 0.17.7 / 2.4.1 / 9.2.0 |
-| `actions/checkout` / `astral-sh/setup-uv` | v7 / v10 |
-| Docker images | `postgres:17-alpine`, `redis:8.6-alpine`, `jaegertracing/jaeger:2.23.0` |
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run pytest
+```
 
-**Decisions already made:**
-- Use one `src/` package rather than a top-level `agents/` folder, because `agents` clashes with the OpenAI Agents SDK import name.
-- Use Jaeger v2 alone, without a separate OpenTelemetry Collector container. Jaeger v2 is built on the Collector and accepts OTLP directly on ports 4317/4318, with its UI on port 16686.
-- Add each dependency in the PR that first uses it.
+Versions are pinned in `uv.lock` (Python packages), `docker-compose.yml` (images), and `.github/workflows/ci.yml` (actions).
+
+## Decisions
+
+Significant decisions are recorded as ADRs in [`docs/adr/`](docs/adr/). One working rule is not an ADR: each dependency is added in the PR that first uses it.
 
 **Open questions to settle at the start of each PR:**
 - PR 2: check the current MCP Python SDK API (`mcp` package) against the official docs. Don't trust remembered import paths.
+- PR 2: confirm the code organization (`domain.py` plus `adapters/` per feature) against the first real feature, `mcp_server/`, and record it in ADR-003.
 - PR 3: choose Pydantic AI or LangGraph, and record the choice in an ADR. Pydantic AI is the likely pick: its `TestModel`/`FunctionModel` give repeatable LLM tests, and it supports approval-required tools.
 - PR 4: decide whether Redis or Postgres is the source of truth for spend, and how the two reconcile.
