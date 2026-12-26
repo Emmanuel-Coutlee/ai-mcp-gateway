@@ -92,5 +92,6 @@ To install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh`
 
 **Open questions to settle at the start of each PR:**
 - PR 2: check the current MCP Python SDK API (`mcp` package) against the official docs. Don't trust remembered import paths.
+- PR 2: confirm the code organization (`domain.py` plus `adapters/` per feature) against the first real feature, `mcp_server/`, and record it in ADR-003.
 - PR 3: choose Pydantic AI or LangGraph, and record the choice in an ADR. Pydantic AI is the likely pick: its `TestModel`/`FunctionModel` give repeatable LLM tests, and it supports approval-required tools.
 - PR 4: decide whether Redis or Postgres is the source of truth for spend, and how the two reconcile.
