@@ -32,7 +32,7 @@ go back to the rules above.
 - **Invariants:** money is stored as `int` micro-cents (never floats). Time is `int` UTC epoch milliseconds.
 - **Pure domain core:** quota math, state machines, and policy checks are pure functions.
   Redis, Postgres, and HTTP code stays in thin adapters.
-- **Small PRs:** about 200 to 400 lines each, with tests in the same PR. No real LLM calls in CI.
+- **Small PRs:** about one day of work and 200 to 400 lines each, with tests in the same PR. No real LLM calls in CI.
 - Significant design choices get an ADR in `docs/adr/`.
 
 See `README.md` for the PR-by-PR plan.
