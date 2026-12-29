@@ -1,6 +1,6 @@
 # ai-mcp-gateway
 
-A multi-tenant AI inference & MCP (Model Context Protocol) gateway in Python 3.12+.
+A multi-tenant AI inference & MCP (Model Context Protocol) gateway in Python 3.14+.
 It runs locally for $0 with Docker Compose (Postgres, Redis, Jaeger). It needs no cloud accounts and no paid LLM API keys.
 
 > **Status:** PR 1 done.
@@ -70,7 +70,7 @@ Each feature folder has a `domain.py`, which holds pure logic and makes no I/O o
 
 ## Getting started
 
-**Prerequisites:** Python 3.12+, [uv](https://docs.astral.sh/uv/getting-started/installation/), Docker with Compose, and `gh` (optional, for PRs).
+**Prerequisites:** Python 3.14+, [uv](https://docs.astral.sh/uv/getting-started/installation/), Docker with Compose, and `gh` (optional, for PRs).
 To install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh`
 
 ```bash
