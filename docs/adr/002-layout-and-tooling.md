@@ -65,7 +65,7 @@ CI runs exactly the commands used locally (`uv sync --locked`, `ruff check`, `ru
 
 The job is locked down: its token has read-only access to the repository (`permissions: contents: read`), so a compromised dependency or action cannot push code, and `timeout-minutes: 10` stops a hung job instead of letting it run for GitHub's default of six hours. The third-party `setup-uv` action is pinned to a commit SHA, which cannot be moved; GitHub's own `checkout` action is pinned to its major version tag.
 
-The cost is CI time on every push to a PR, and pinned actions that must be updated by hand or with Dependabot. CI only tests Python 3.12, while `requires-python` allows 3.12 and later, so newer versions are untested. A PR that targets another branch, such as a stacked PR, gets no CI until it is retargeted to `main`. CI does not run on pushes to `main`, so the merged result is not checked again after merging.
+The cost is CI time on every push to a PR, and pinned actions that must be updated by hand or with Dependabot. CI only tests Python 3.14, while `requires-python` allows 3.14 and later, so newer versions are untested. A PR that targets another branch, such as a stacked PR, gets no CI until it is retargeted to `main`. CI does not run on pushes to `main`, so the merged result is not checked again after merging.
 
 ## Consequences
 Every PR to `main` must pass lint, format, strict type checks, and tests before it can be merged, so a regression in earlier work is caught before merging, not after. Style and import order are enforced by tools, so code review can focus on logic instead of formatting.
