@@ -10,14 +10,20 @@ It runs locally for $0 with Docker Compose (Postgres, Redis, Jaeger). It needs n
 | PR | Scope |
 |----|-------|
 | 1 | Bootstrap: `pyproject.toml` (uv), ruff + mypy + pytest, CI, `docker-compose.yml`, `CLAUDE.md` |
-| 2 | MCP server: one read-only tool and one gated write tool, strict Pydantic schemas, allowlist policy |
+| 2a | MCP server: one read-only tool, strict Pydantic schemas, in-memory test client |
+| 2b | Allowlist policy: a pure, deny-by-default check enforced on every tool call |
+| 2c | One write tool, gated by the policy |
 | 3 | Agent workflow: checkpointed state, max-turn cap, human approval gate before mutations, mocked-LLM trajectory tests |
 | 4 | FastAPI gateway and per-tenant quotas: atomic Redis Lua token bucket in integer micro-cents |
 | 5 | Idempotency keys (`STARTED → COMPLETED / FAILED`, payload hash) and transactional outbox with DLQ |
 | 6 | Resilience (circuit breaker, full-jitter backoff, load shedding), OpenTelemetry tracing, testcontainers chaos tests, k6 benchmarks |
 
+PRs 3 to 6 are split the same way when they start, if they are more than about a day of work.
+
 **Done when:**
-- **PR 2:** a pytest MCP client calls both tools. Invalid input and tools that aren't on the allowlist are rejected.
+- **PR 2a:** a pytest MCP client calls the read-only tool. Invalid input is rejected.
+- **PR 2b:** calls to tools that aren't on the allowlist are rejected, including unknown tools.
+- **PR 2c:** the write tool runs only when the policy allows it. A denied call changes nothing.
 - **PR 3:** the agent loop stops at the turn cap. A mutating tool never runs without approval. The run resumes from a checkpoint after a crash. All of this is tested with scripted LLM responses.
 - **PR 4:** 50 parallel requests from one tenant never overspend its budget (tested against a real Redis).
 - **PR 5:** two concurrent requests with the same `Idempotency-Key` execute once. Reusing a key with a different payload is rejected. An event is never lost if the process crashes between the database write and the publish. Poison messages go to the DLQ.
@@ -30,7 +36,7 @@ Each significant design choice gets a short ADR in `docs/adr/`.
 - **Contract first:** define the models, invariants and failure modes before writing the implementation.
 - **Invariants:** money is stored as `int` micro-cents (never floats). Time is `int` UTC epoch milliseconds.
 - **Pure domain core:** quota math, state machines and policy checks are pure functions. Redis, Postgres and HTTP code stays in thin adapters.
-- **Small PRs:** about 200 to 400 lines each, with tests in the same PR. No real LLM calls in CI.
+- **Small PRs:** about one day of work and 200 to 400 lines each, with tests in the same PR. No real LLM calls in CI.
 
 ## Target layout
 
@@ -42,7 +48,7 @@ ai-mcp-gateway/
 ├── docker-compose.yml              # PR 1: Postgres, Redis, Jaeger
 ├── pyproject.toml                  # PR 1: uv-managed, uv.lock committed
 ├── src/ai_mcp_gateway/             # one installable package (src layout)
-│   ├── mcp_server/                 # PR 2: MCP tools + allowlist policy
+│   ├── mcp_server/                 # PR 2a: MCP tools, PR 2b: allowlist policy
 │   ├── workflows/                  # PR 3: agent loop, checkpoints, approval gate
 │   └── gateway/                    # PR 4+: FastAPI app
 │       ├── rate_limit/             #   PR 4: Redis Lua token bucket
@@ -92,7 +98,7 @@ Versions are pinned in `uv.lock` (Python packages), `docker-compose.yml` (images
 Significant decisions are recorded as ADRs in [`docs/adr/`](docs/adr/). One working rule is not an ADR: each dependency is added in the PR that first uses it.
 
 **Open questions to settle at the start of each PR:**
-- PR 2: check the current MCP Python SDK API (`mcp` package) against the official docs. Don't trust remembered import paths.
-- PR 2: confirm the code organization (`domain.py` plus `adapters/` per feature) against the first real feature, `mcp_server/`, and record it in ADR-003.
+- PR 2a: check the current MCP Python SDK API (`mcp` package) against the official docs. Don't trust remembered import paths.
+- PR 2b: confirm the code organization (`domain.py` plus `adapters/` per feature) against the first real feature, `mcp_server/`, and record it in ADR-003.
 - PR 3: choose Pydantic AI or LangGraph, and record the choice in an ADR. Pydantic AI is the likely pick: its `TestModel`/`FunctionModel` give repeatable LLM tests, and it supports approval-required tools.
 - PR 4: decide whether Redis or Postgres is the source of truth for spend, and how the two reconcile.
